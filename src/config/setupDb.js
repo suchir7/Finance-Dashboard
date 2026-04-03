@@ -17,9 +17,7 @@ async function setupDatabase() {
       user: process.env.DB_USER || 'root',
       password: process.env.DB_PASSWORD || '',
       multipleStatements: false,
-      ssl: process.env.DB_HOST && process.env.DB_HOST !== 'localhost'
-        ? { rejectUnauthorized: false }
-        : false,
+      ssl: false,
     });
     console.log('✅ Connected to MySQL!');
   } catch (connErr) {
