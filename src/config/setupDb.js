@@ -3,13 +3,30 @@ const bcrypt = require('bcryptjs');
 require('dotenv').config();
 
 async function setupDatabase() {
-  const conn = await mysql.createConnection({
-    host: process.env.DB_HOST || 'localhost',
-    port: process.env.DB_PORT || 3306,
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-    multipleStatements: false,
-  });
+  console.log('🔧 Connecting to MySQL...');
+  console.log('Host:', process.env.DB_HOST);
+  console.log('Port:', process.env.DB_PORT);
+  console.log('User:', process.env.DB_USER);
+  console.log('DB:', process.env.DB_NAME);
+
+  let conn;
+  try {
+    conn = await mysql.createConnection({
+      host: process.env.DB_HOST || 'localhost',
+      port: parseInt(process.env.DB_PORT) || 3306,
+      user: process.env.DB_USER || 'root',
+      password: process.env.DB_PASSWORD || '',
+      multipleStatements: false,
+      ssl: process.env.DB_HOST && process.env.DB_HOST !== 'localhost'
+        ? { rejectUnauthorized: false }
+        : false,
+    });
+    console.log('✅ Connected to MySQL!');
+  } catch (connErr) {
+    console.error('❌ Connection error:', connErr.message);
+    console.error('❌ Code:', connErr.code);
+    throw connErr;
+  }
 
   const DB_NAME = process.env.DB_NAME || 'finance_dashboard';
   console.log(`🔧 Setting up database: ${DB_NAME}`);
@@ -106,6 +123,8 @@ async function setupDatabase() {
 }
 
 setupDatabase().catch(err => {
-  console.error('❌ Setup failed:', err.message);
+  console.error('❌ Setup failed:', err.message || '(no message)');
+  console.error('❌ Code:', err.code);
+  console.error('❌ Stack:', err.stack);
   process.exit(1);
 });
